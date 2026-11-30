@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipbot &mdash; recorte automatico de clips verticales</title>
+<meta name="description" content="Herramienta personal que recorta los mejores momentos de un canal de YouTube, los convierte en clips verticales y los deja listos como borradores en TikTok.">
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;
+      background:#0f0f12;color:#e8e8ea;line-height:1.65}
+ .wrap{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+ h1{font-size:2.2rem;margin:0 0 10px;letter-spacing:-.5px;line-height:1.2}
+ h2{font-size:1.25rem;margin:38px 0 10px}
+ h3{font-size:1.02rem;margin:22px 0 6px;color:#fff}
+ .tag{color:#ffd400;letter-spacing:.16em;font-size:.78rem;text-transform:uppercase;
+      font-weight:700;margin-bottom:14px}
+ p,li{color:#b9b9c2}
+ a{color:#ffd400}
+ .card{background:#17171c;border:1px solid #26262e;border-radius:14px;padding:22px 26px;margin:18px 0}
+ code{background:#22222a;padding:2px 7px;border-radius:5px;font-size:.9em;color:#ffd400}
+ .foot{margin-top:56px;padding-top:22px;border-top:1px solid #26262e;font-size:.85rem}
+ nav{margin:0 0 26px;font-size:.92rem}
+ nav a{margin-right:16px}
+ ol{padding-left:20px}
+ ol li{margin-bottom:10px}
+ table{width:100%;border-collapse:collapse;margin:14px 0}
+ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #26262e;font-size:.93rem;color:#b9b9c2}
+ th{color:#ffd400;font-weight:600}
+ video{width:100%;max-width:360px;border-radius:12px;border:1px solid #26262e;margin-top:10px}
+</style></head><body><div class="wrap">
+<nav><a href="privacidad/">Privacidad</a><a href="terminos/">Terminos</a></nav>
+<div class="tag">Herramienta personal</div>
+<h1>Clipbot</h1>
+<p>Herramienta personal que recorta los mejores momentos de un canal de YouTube, los convierte en clips verticales y los deja listos como borradores en TikTok.</p>
+
+<div class="card">
+<h2>Que es</h2>
+<p>Clipbot es una herramienta que corre en el equipo del creador. Descarga los videos
+publicos de los canales de YouTube que el propio creador elige, detecta los momentos
+con mas energia (subidas de voz, remates, frases con gancho), los recorta en formato
+vertical 1080x1920 con el volumen normalizado, y los manda a la cuenta de TikTok del
+creador como <strong>borradores</strong>.</p>
+<p>Nadie publica de forma automatica: el creador revisa y confirma cada clip desde la
+app de TikTok.</p>
+</div>
+
+<div class="card">
+<h2>Como funciona</h2>
+<ol>
+<li><strong>Recoge.</strong> Descarga los videos nuevos del canal configurado.</li>
+<li><strong>Detecta.</strong> Analiza la energia del audio para encontrar los mejores
+tramos y marcar el hook de entrada.</li>
+<li><strong>Recorta.</strong> Convierte el tramo en vertical, aplica desenfoque de
+fondo, normaliza el audio a -14 LUFS y genera una portada con el titulo.</li>
+<li><strong>Escribe.</strong> Propone un titulo llamativo para el clip.</li>
+<li><strong>Entrega.</strong> Sube el clip a la bandeja de entrada de TikTok para que
+el creador lo publique.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Formatos que produce</h2>
+<table>
+<tr><th>Formato</th><th>Detalle</th></tr>
+<tr><td>Video</td><td>1080x1920 vertical, H.264 + AAC, duracion entre 15 y 60 segundos</td></tr>
+<tr><td>Portada</td><td>Imagen 1080x1920 con el titulo del clip</td></tr>
+<tr><td>Texto</td><td>Titulo catchy mas hashtags, listo para copiar</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>Donde corre y que datos toca</h2>
+<p>Todo el proceso ocurre localmente en el equipo del creador. La unica informacion que
+sale de su equipo es el video final y su titulo, que viajan a TikTok a traves de su
+propia cuenta. No hay servidores intermedios, no hay analitica y no hay publicidad.</p>
+<p>El detalle esta en la <a href="privacidad/">politica de privacidad</a>.</p>
+</div>
+
+<div class="card">
+<h2>Demonstracion</h2>
+<p>Este es el video de demostracion que se entrega junto con la solicitud de la API de
+TikTok: muestra el flujo completo, desde la generacion del clip hasta la pantalla donde
+se elige la privacidad y se envia el borrador.</p>
+<video controls preload="metadata" poster="">
+  <source src="demo/demo_tiktok.mp4" type="video/mp4">
+  Tu navegador no puede reproducir este video. <a href="demo/demo_tiktok.mp4">Descargalo</a>.
+</video>
+</div>
+
+<div class="card">
+<h2>Preguntas frecuentes</h2>
+<h3>¿Publica solo?</h3>
+<p>No. Por defecto el modo es <em>borrador</em>: el clip llega a la bandeja de entrada de
+TikTok y el creador decide si lo publica, lo edita o lo descarta.</p>
+<h3>¿Necesito una cuenta de TikTok?</h3>
+<p>Si. La conexion se hace con Login Kit y la cuenta queda vinculada al creador a traves
+de autorizacion estandar de TikTok.</p>
+<h3>¿De donde sale el contenido?</h3>
+<p>De los canales publicos de YouTube que el creador configura. La responsabilidad sobre
+los derechos del material es del creador de la cuenta.</p>
+</div>
+
+<div class="foot"><p>Santiago Arias</p><p>santiago.ariasbernal@upb.edu.co</p></div>
+</div></body></html>

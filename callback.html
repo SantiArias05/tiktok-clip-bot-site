@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipbot &mdash; autorizacion de TikTok</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;
+      background:#0f0f12;color:#e8e8ea;line-height:1.65}
+ .wrap{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+ h1{font-size:2.2rem;margin:0 0 10px;letter-spacing:-.5px;line-height:1.2}
+ h2{font-size:1.25rem;margin:38px 0 10px}
+ h3{font-size:1.02rem;margin:22px 0 6px;color:#fff}
+ .tag{color:#ffd400;letter-spacing:.16em;font-size:.78rem;text-transform:uppercase;
+      font-weight:700;margin-bottom:14px}
+ p,li{color:#b9b9c2}
+ a{color:#ffd400}
+ .card{background:#17171c;border:1px solid #26262e;border-radius:14px;padding:22px 26px;margin:18px 0}
+ code{background:#22222a;padding:2px 7px;border-radius:5px;font-size:.9em;color:#ffd400}
+ .foot{margin-top:56px;padding-top:22px;border-top:1px solid #26262e;font-size:.85rem}
+ nav{margin:0 0 26px;font-size:.92rem}
+ nav a{margin-right:16px}
+ ol{padding-left:20px}
+ ol li{margin-bottom:10px}
+ table{width:100%;border-collapse:collapse;margin:14px 0}
+ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #26262e;font-size:.93rem;color:#b9b9c2}
+ th{color:#ffd400;font-weight:600}
+ video{width:100%;max-width:360px;border-radius:12px;border:1px solid #26262e;margin-top:10px}
+</style></head><body><div class="wrap">
+<div class="tag">Clipbot</div>
+<h1>Conexion con TikTok</h1>
+<div class="card"><p id="msg">Reenviando la autorizacion al equipo local&hellip;</p></div>
+<div class="foot"><p><a href="index.html">Volver al inicio</a></p></div>
+</div>
+<script>
+(function () {
+  var msg = document.getElementById("msg");
+  var params = new URLSearchParams(window.location.search);
+  var destino = "http://127.0.0.1:8765/callback";
+  if (!params.toString()) {
+    msg.textContent = "No llego ningun codigo de autorizacion.";
+    return;
+  }
+  fetch(destino + "?" + params.toString(), { mode: "cors" })
+    .then(function (r) { return r.text(); })
+    .then(function (t) { msg.innerHTML = t || "Autorizacion recibida."; })
+    .catch(function (e) {
+      msg.textContent = "No se pudo contactar al servidor local. Abre el bot en el PC "
+        + "y vuelve a intentar la autorizacion. Detalle: " + e;
+    });
+})();
+</script>
+</body></html>
