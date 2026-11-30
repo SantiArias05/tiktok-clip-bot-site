@@ -198,10 +198,20 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     const primero = document.querySelector('.clip');
     if (!primero) { setTimeout(arrancar, 500); return; }
     primero.click();
+    primero.scrollIntoView({block:'center'});
     setTimeout(() => {
       $('privacidad').value = 'PUBLIC_TO_EVERYONE';
       $('acepto').checked = true;
       $('enviar').disabled = false;
+      $('enviar').scrollIntoView({block:'center'});
+      // Al terminar el envio se enfoca el aviso con el publish_id.
+      const vigilar = setInterval(() => {
+        const e = $('estado');
+        if (e && e.style.display === 'block') {
+          e.scrollIntoView({block:'center'});
+          clearInterval(vigilar);
+        }
+      }, 600);
       setTimeout(() => $('enviar').click(), 1500);
     }, 2500);
   };
