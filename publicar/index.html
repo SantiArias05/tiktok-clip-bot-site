@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publicar en TikTok &mdash; Clipbot</title>
+<style>
+ *{box-sizing:border-box}
+ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;
+      background:#0f0f12;color:#e8e8ea;line-height:1.6}
+ .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+ h1{font-size:1.8rem;margin:0 0 4px}
+ .sub{color:#9a9aa6;margin:0 0 28px}
+ .grid{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+ @media(max-width:860px){.grid{grid-template-columns:1fr}}
+ .card{background:#17171c;border:1px solid #26262e;border-radius:16px;padding:22px 24px}
+ label{display:block;font-size:.82rem;color:#9a9aa6;margin:20px 0 6px;
+       text-transform:uppercase;letter-spacing:.08em}
+ input[type=text],select{width:100%;background:#202028;border:1px solid #34343e;
+        color:#e8e8ea;border-radius:10px;padding:12px 14px;font-size:1rem;font-family:inherit}
+ select{cursor:pointer}
+ .toggles{display:flex;gap:26px;flex-wrap:wrap;margin-top:10px}
+ .tg{display:flex;align-items:center;gap:10px;font-size:.95rem;color:#c9c9d2}
+ .tg input{appearance:none;width:46px;height:26px;border-radius:999px;background:#34343e;
+        position:relative;cursor:pointer;transition:.15s;border:1px solid #44444f}
+ .tg input::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;
+        border-radius:50%;background:#8a8a96;transition:.15s}
+ .tg input:checked{background:#ffd400;border-color:#ffd400}
+ .tg input:checked::after{left:22px;background:#141418}
+ .acepto{display:flex;gap:12px;align-items:flex-start;margin:22px 0 6px;font-size:.92rem;color:#bdbdc6}
+ .acepto input{margin-top:5px;width:18px;height:18px;accent-color:#ffd400}
+ button{margin-top:20px;background:#ffd400;color:#141418;border:0;border-radius:12px;
+        padding:14px 28px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ .clip{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;
+        cursor:pointer;border:1px solid #26262e;margin-bottom:10px;background:#141418}
+ .clip.sel{border-color:#ffd400;background:#1d1d16}
+ .clip video{width:92px;height:164px;object-fit:cover;border-radius:8px;background:#000}
+ .clip .t{font-weight:700;font-size:.95rem}
+ .clip .m{color:#9a9aa6;font-size:.8rem}
+ video.full{width:100%;max-width:320px;border-radius:12px;background:#000}
+ .estado{margin-top:18px;padding:14px 16px;border-radius:10px;background:#202028;
+        border:1px solid #34343e;font-size:.92rem;white-space:pre-wrap}
+ .badge{display:inline-block;background:#ffd400;color:#141418;border-radius:6px;
+        padding:2px 9px;font-size:.72rem;font-weight:800;letter-spacing:.06em}
+ .warn{color:#ffb84d;font-size:.85rem;margin-top:6px}
+</style></head><body><div class="wrap">
+<h1>Publicar en TikTok</h1>
+<p class="sub">Comparte un video con la cuenta conectada. Tu confirmacion es lo unico que dispara el envio.</p>
+<div class="grid">
+  <div>
+    <h3 style="font-size:1rem;color:#9a9aa6;margin:0 0 10px">Clips listos</h3>
+    <div id="lista"></div>
+    <p class="warn" id="modo"></p>
+  </div>
+  <div class="card">
+    <p style="margin:0"><span class="badge">CUENTA</span></p>
+    <p style="font-size:1.35rem;font-weight:800;margin:6px 0 0">@creador</p>
+
+    <label for="titulo">Titulo (caption)</label>
+    <input type="text" id="titulo" maxlength="2200" placeholder="Escribe el caption...">
+
+    <label for="privacidad">Privacidad</label>
+    <select id="privacidad">
+      <option value="">-- Selecciona una opcion --</option>
+            <option value="PUBLIC_TO_EVERYONE">Publico</option>
+      <option value="MUTUAL_FOLLOW_FRIENDS">Solo amigos mutuos</option>
+      <option value="FOLLOWER_OF_CREATOR">Solo seguidores</option>
+      <option value="SELF_ONLY">Solo yo</option>
+    </select>
+    <p class="warn">Por politica de TikTok esta lista no puede venir con un valor por defecto.</p>
+
+    <label>Interaccion</label>
+    <div class="toggles">
+      <label class="tg"><input type="checkbox" id="c_comentarios"> Comentarios</label>
+      <label class="tg"><input type="checkbox" id="c_duetos"> Duetos</label>
+      <label class="tg"><input type="checkbox" id="c_costuras"> Costuras</label>
+    </div>
+
+    <label>Contenido comercial</label>
+    <div class="toggles">
+      <label class="tg"><input type="checkbox" id="c_comercial"> Marcar como contenido comercial</label>
+    </div>
+
+    <label>Vista previa</label>
+    <video class="full" id="preview" controls></video>
+
+    <label class="acepto"><input type="checkbox" id="acepto">
+      <span>Al publicar confirmas el uso del audio segun la Politica de Uso de Audio de TikTok.
+      El envio real se hace contra el entorno Sandbox de TikTok mientras la app espera la revision.</span></label>
+
+    <button id="enviar">Publicar en TikTok</button>
+    <div class="estado" id="estado" style="display:none"></div>
+  </div>
+</div>
+<script>
+// La API puede estar en el tunel publico o en el equipo del creador. Se
+// prueban en orden y se usa la primera que responda (127.0.0.1 es un origen
+// seguro para el navegador, asi que no hay contenido mixto).
+const APIS = ["https://shack-quote-flip.ngrok-free.dev", "http://127.0.0.1:8765"].filter(Boolean);
+let API = APIS[0];
+const clips = [];
+let elegido = null;
+const $ = (id) => document.getElementById(id);
+
+async function buscarClips() {
+  for (const base of APIS) {
+    try {
+      const r = await fetch(base + '/api/clips');
+      const j = await r.json();
+      if (j && j.clips) return {base: base, clips: j.clips};
+    } catch (e) { /* siguiente base */ }
+  }
+  return null;
+}
+
+function pintar() {
+  const lista = $('lista');
+  lista.innerHTML = '';
+  if (!clips.length) {
+    lista.innerHTML = '<p style="color:#9a9aa6">No hay clips listos todavia.</p>';
+    return;
+  }
+  clips.forEach((c) => {
+    const div = document.createElement('div');
+    div.className = 'clip';
+    div.innerHTML = `<video src="${API}/clip/${c.id}.mp4" muted preload="metadata"></video>
+      <div><div class="t">${c.titulo}</div><div class="m">${c.inicio}s &middot; ${c.duracion}s</div></div>`;
+    div.onclick = () => {
+      document.querySelectorAll('.clip').forEach(x => x.classList.remove('sel'));
+      div.classList.add('sel');
+      elegido = c;
+      $('preview').src = `${API}/clip/${c.id}.mp4`;
+      $('titulo').value = c.caption || '';
+      $('enviar').disabled = false;
+    };
+    lista.appendChild(div);
+  });
+}
+
+// La pagina publicada en GitHub Pages pide los clips a la API del creador.
+if (!clips.length) {
+  buscarClips().then(r => {
+    if (!r) { $('lista').innerHTML = '<p style="color:#9a9aa6">El bot esta apagado en este momento.</p>'; return; }
+    API = r.base;
+    clips.length = 0;
+    r.clips.forEach(c => clips.push(c));
+    pintar();
+  });
+}
+
+pintar();
+
+$('enviar').onclick = async () => {
+  if (!elegido) return;
+  if (!$('privacidad').value) { alert('Selecciona la privacidad del video.'); return; }
+  if (!$('acepto').checked) { alert('Confirma el uso del audio para continuar.'); return; }
+  const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando...';
+  const datos = {
+    clip_id: elegido.id,
+    titulo: $('titulo').value,
+    privacidad: $('privacidad').value,
+    comentarios: !$('c_comentarios').checked,
+    duetos: !$('c_duetos').checked,
+    costuras: !$('c_costuras').checked,
+    comercial: $('c_comercial').checked,
+  };
+  try {
+    const r = await fetch(API + '/api/publicar', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(datos)
+    });
+    const j = await r.json();
+    $('estado').style.display = 'block';
+    $('estado').textContent = j.mensaje || JSON.stringify(j);
+    if (j.ok) btn.textContent = 'Enviado';
+  } catch (e) {
+    $('estado').style.display = 'block';
+    $('estado').textContent = 'Error: ' + e;
+    btn.disabled = false; btn.textContent = 'Publicar en TikTok';
+  }
+};
+
+// Modo demostracion: la pagina se pila sola (para grabar el video de la
+// revision de TikTok). Se activa con ?demo=1 y espera unos segundos antes de
+// empezar, para que la grabacion ya este corriendo.
+if (new URLSearchParams(location.search).get('demo') === '1') {
+  const espera = Number(new URLSearchParams(location.search).get('t') || 12) * 1000;
+  const arrancar = () => {
+    const primero = document.querySelector('.clip');
+    if (!primero) { setTimeout(arrancar, 500); return; }
+    primero.click();
+    setTimeout(() => {
+      $('privacidad').value = 'PUBLIC_TO_EVERYONE';
+      $('acepto').checked = true;
+      $('enviar').disabled = false;
+      setTimeout(() => $('enviar').click(), 1500);
+    }, 2500);
+  };
+  setTimeout(arrancar, espera);
+}
+</script>
+</div></body></html>
