@@ -99,4 +99,14 @@ los derechos del material es del creador de la cuenta.</p>
 </div>
 
 <div class="foot"><p>Santiago Arias</p><p>santiago.ariasbernal@upb.edu.co</p></div>
-</div></body></html>
+</div>
+<script>
+// Recorrido automatico (solo con ?demo=1) para grabar el video de la revision:
+// del sitio a la pantalla de publicacion y de ahi al envio del borrador.
+if (new URLSearchParams(location.search).get('demo') === '1') {
+  setTimeout(function () {
+    location.href = 'publicar/?demo=1&t='
+      + (new URLSearchParams(location.search).get('t') || 8);
+  }, Number(new URLSearchParams(location.search).get('w') || 6) * 1000);
+}
+</script></body></html>
