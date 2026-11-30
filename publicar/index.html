@@ -53,7 +53,7 @@
   </div>
   <div class="card">
     <p style="margin:0"><span class="badge">CUENTA</span></p>
-    <p style="font-size:1.35rem;font-weight:800;margin:6px 0 0">@creador</p>
+    <p style="font-size:1.35rem;font-weight:800;margin:6px 0 0" id="nickname">@creador</p>
 
     <label for="titulo">Titulo (caption)</label>
     <input type="text" id="titulo" maxlength="2200" placeholder="Escribe el caption...">
@@ -106,7 +106,7 @@ async function buscarClips() {
     try {
       const r = await fetch(base + '/api/clips');
       const j = await r.json();
-      if (j && j.clips) return {base: base, clips: j.clips};
+      if (j && j.clips) return {base: base, clips: j.clips, cuenta: j.cuenta || {}};
     } catch (e) { /* siguiente base */ }
   }
   return null;
@@ -143,6 +143,16 @@ if (!clips.length) {
     API = r.base;
     clips.length = 0;
     r.clips.forEach(c => clips.push(c));
+    if (r.cuenta && r.cuenta.display_name) {
+      $('nickname').textContent = '@' + r.cuenta.display_name;
+    }
+    if (r.cuenta && r.cuenta.avatar_url) {
+      const av = document.createElement('img');
+      av.src = r.cuenta.avatar_url;
+      av.alt = r.cuenta.display_name || 'cuenta';
+      av.style.cssText = 'width:44px;height:44px;border-radius:50%;vertical-align:middle;margin-right:10px;';
+      $('nickname').parentElement.insertBefore(av, $('nickname'));
+    }
     pintar();
   });
 }
