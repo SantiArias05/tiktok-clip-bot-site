@@ -146,13 +146,6 @@ if (!clips.length) {
     if (r.cuenta && r.cuenta.display_name) {
       $('nickname').textContent = '@' + r.cuenta.display_name;
     }
-    if (r.cuenta && r.cuenta.avatar_url) {
-      const av = document.createElement('img');
-      av.src = r.cuenta.avatar_url;
-      av.alt = r.cuenta.display_name || 'cuenta';
-      av.style.cssText = 'width:44px;height:44px;border-radius:50%;vertical-align:middle;margin-right:10px;';
-      $('nickname').parentElement.insertBefore(av, $('nickname'));
-    }
     pintar();
   });
 }
