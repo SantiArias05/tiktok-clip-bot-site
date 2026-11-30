@@ -193,7 +193,7 @@ $('enviar').onclick = async () => {
 // revision de TikTok). Se activa con ?demo=1 y espera unos segundos antes de
 // empezar, para que la grabacion ya este corriendo.
 if (new URLSearchParams(location.search).get('demo') === '1') {
-  const espera = Number(new URLSearchParams(location.search).get('t') || 12) * 1000;
+  const espera = Number(new URLSearchParams(location.search).get('t') || 8) * 1000;
   const arrancar = () => {
     const primero = document.querySelector('.clip');
     if (!primero) { setTimeout(arrancar, 500); return; }

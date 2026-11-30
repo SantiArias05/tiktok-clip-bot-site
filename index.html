@@ -105,8 +105,7 @@ los derechos del material es del creador de la cuenta.</p>
 // del sitio a la pantalla de publicacion y de ahi al envio del borrador.
 if (new URLSearchParams(location.search).get('demo') === '1') {
   setTimeout(function () {
-    location.href = 'publicar/?demo=1&t='
-      + (new URLSearchParams(location.search).get('t') || 8);
-  }, Number(new URLSearchParams(location.search).get('w') || 6) * 1000);
+    location.href = 'publicar/?demo=1';
+  }, Number(new URLSearchParams(location.search).get('w') || 8) * 1000);
 }
 </script></body></html>
