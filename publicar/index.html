@@ -29,6 +29,8 @@
  .acepto input{margin-top:5px;width:18px;height:18px;accent-color:#ffd400}
  button{margin-top:20px;background:#ffd400;color:#141418;border:0;border-radius:12px;
         padding:14px 28px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit}
+ button.sec{margin-top:8px;background:transparent;color:#ffd400;border:1px solid #3a3a46;
+        padding:9px 18px;font-size:.9rem}
  button:disabled{opacity:.45;cursor:not-allowed}
  .clip{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;
         cursor:pointer;border:1px solid #26262e;margin-bottom:10px;background:#141418}
@@ -54,6 +56,7 @@
   <div class="card">
     <p style="margin:0"><span class="badge">CUENTA</span></p>
     <p style="font-size:1.35rem;font-weight:800;margin:6px 0 0" id="nickname">@creador</p>
+    <p style="margin:10px 0 0"><button id="conectar" type="button" class="sec">Conectar con TikTok</button></p>
 
     <label for="titulo">Titulo (caption)</label>
     <input type="text" id="titulo" maxlength="2200" placeholder="Escribe el caption...">
@@ -98,6 +101,13 @@
 const APIS = ["https://shack-quote-flip.ngrok-free.dev", "http://127.0.0.1:8765"].filter(Boolean);
 let API = APIS[0];
 const clips = [];
+// Login Kit: la app manda al usuario a la pantalla de autorizacion de TikTok
+// con el client key publico de la app (el secret nunca sale del servidor).
+const CLIENT_KEY = "sbawfh0j55lyysctnq";
+const REDIRECT_URI = "https://santiarias05.github.io/tiktok-clip-bot-site/callback.html";
+// el state lo devuelve TikTok en el callback: en modo demo se vuelve a la demo
+const STATE = (new URLSearchParams(location.search).get('demo') === '1')
+  ? 'clipbot_demo' : 'clipbot';
 let elegido = null;
 const $ = (id) => document.getElementById(id);
 
@@ -152,6 +162,14 @@ if (!clips.length) {
 
 pintar();
 
+$('conectar').onclick = () => {
+  const url = 'https://www.tiktok.com/v2/auth/authorize/?client_key='
+    + encodeURIComponent(CLIENT_KEY)
+    + '&redirect_uri=' + encodeURIComponent(REDIRECT_URI)
+    + '&response_type=code&scope=video.upload,user.info.basic&state=' + encodeURIComponent(STATE);
+  location.href = url;
+};
+
 $('enviar').onclick = async () => {
   if (!elegido) return;
   if (!$('privacidad').value) { alert('Selecciona la privacidad del video.'); return; }
@@ -188,6 +206,12 @@ $('enviar').onclick = async () => {
 if (new URLSearchParams(location.search).get('demo') === '1') {
   const espera = Number(new URLSearchParams(location.search).get('t') || 8) * 1000;
   const arrancar = () => {
+    if ($('nickname').textContent.trim() === '@creador') {
+      // todavia no hay ninguna cuenta conectada: se entra al flujo de Login Kit
+      // y el callback de GitHub Pages devuelve a esta misma pantalla.
+      $('conectar').click();
+      return;
+    }
     const primero = document.querySelector('.clip');
     if (!primero) { setTimeout(arrancar, 500); return; }
     primero.click();

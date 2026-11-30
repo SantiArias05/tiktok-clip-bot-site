@@ -27,7 +27,8 @@
 </style></head><body><div class="wrap">
 <div class="tag">Clipbot</div>
 <h1>Conexion con TikTok</h1>
-<div class="card"><p id="msg">Reenviando la autorizacion al equipo local&hellip;</p></div>
+<div class="card"><p id="msg">Reenviando la autorizacion al equipo local&hellip;</p>
+<p><a id="volver" href="publicar/">Volver a la pantalla de publicacion</a></p></div>
 <div class="foot"><p><a href="index.html">Volver al inicio</a></p></div>
 </div>
 <script>
@@ -35,13 +36,21 @@
   var msg = document.getElementById("msg");
   var params = new URLSearchParams(window.location.search);
   var destino = "http://127.0.0.1:8765/callback";
+  // el state lo devuelve TikTok: si venia de la demo, se vuelve a la demo
+  var state = params.get("state");
+  var volver = state === "clipbot_demo" ? "publicar/?demo=1" : "publicar/";
+  document.getElementById("volver").href = volver;
   if (!params.toString()) {
     msg.textContent = "No llego ningun codigo de autorizacion.";
     return;
   }
   fetch(destino + "?" + params.toString(), { mode: "cors" })
     .then(function (r) { return r.text(); })
-    .then(function (t) { msg.innerHTML = t || "Autorizacion recibida."; })
+    .then(function (t) {
+      msg.innerHTML = (t || "Autorizacion recibida.") +
+        "<br>Ya puedes volver a la pantalla de publicacion.";
+      setTimeout(function () { location.href = volver; }, 2500);
+    })
     .catch(function (e) {
       msg.textContent = "No se pudo contactar al servidor local. Abre el bot en el PC "
         + "y vuelve a intentar la autorizacion. Detalle: " + e;
