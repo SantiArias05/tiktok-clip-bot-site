@@ -171,9 +171,19 @@ $('conectar').onclick = () => {
 };
 
 $('enviar').onclick = async () => {
-  if (!elegido) return;
-  if (!$('privacidad').value) { alert('Selecciona la privacidad del video.'); return; }
-  if (!$('acepto').checked) { alert('Confirma el uso del audio para continuar.'); return; }
+  const avisar = (texto) => {
+    $('estado').style.display = 'block';
+    $('estado').textContent = texto;
+  };
+  if (!elegido) { avisar('Primero elige un clip de la lista.'); return; }
+  if (!$('privacidad').value) {
+    avisar('Selecciona la privacidad del video (TikTok no permite dejar un valor por defecto).');
+    return;
+  }
+  if (!$('acepto').checked) {
+    avisar('Confirma el uso del audio para continuar.');
+    return;
+  }
   const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando...';
   const datos = {
     clip_id: elegido.id,
@@ -217,7 +227,9 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     primero.click();
     primero.scrollIntoView({block:'center'});
     setTimeout(() => {
-      $('privacidad').value = 'PUBLIC_TO_EVERYONE';
+      const opciones = Array.from($('privacidad').options).map(o => o.value).filter(Boolean);
+      // mientras la app no este aprobada TikTok solo admite SELF_ONLY
+      $('privacidad').value = opciones.includes('SELF_ONLY') ? 'SELF_ONLY' : (opciones[0] || '');
       $('acepto').checked = true;
       $('enviar').disabled = false;
       $('enviar').scrollIntoView({block:'center'});
